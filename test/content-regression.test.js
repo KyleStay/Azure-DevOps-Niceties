@@ -7,7 +7,7 @@ const source = fs.readFileSync(require.resolve("../src/content.js"), "utf8").rep
   titleWithoutWorkItemPrefix, extractWorkItem, isWorkItemCopyControl, fetchParent,
   parentApiUrl, parentCache, activeParentLookups, nativeFallbackControls, reloadConsent, writeClipboard, showConfirmation,
   loadReleaseCategories, loadReleaseTitles, releaseHeaderField, releaseFieldAttribute, releaseScopeOwner,
-  updateReleaseWidthHosts, setReleaseWidthHosts, releaseLists, updateReleaseColumns,
+  updateReleaseWidthHosts, setReleaseWidthHosts, releaseLists, updateReleaseColumns, updateReleaseLists,
   copyForTest: workItem => copyWorkItem(workItem, "rich", null, ++latestCopyRequest), enabled: () => enabled
 }; })();`);
 
@@ -120,6 +120,23 @@ const categoryPayload = { value: [
   { referenceName: "Microsoft.BugCategory", workItemTypes: [{ name: "Bug" }] },
 ] };
 const releaseUrl = "https://dev.azure.com/example/project/_releaseProgress?releaseId=50";
+
+test("opting out skips release work-item scans and leaves approval pages alone", async () => {
+  const h = harness({ approved: false, href: releaseUrl });
+  await h.reloadConsent();
+  h.context.document.documentElement = new FakeElement();
+  h.context.MutationObserver = class {
+    constructor() { assert.fail("release observation must stay off after opt-out"); }
+  };
+  h.context.document.querySelectorAll = () => assert.fail("release scanning must stay off after opt-out");
+  h.context.document.createElement = () => assert.fail("no copying UI should be created after opt-out");
+  for (const view of ["release-pipeline-progress", "workitems"]) {
+    h.context.location.href = releaseUrl + "&_a=" + view;
+    h.listeners.DOMContentLoaded();
+    h.updateReleaseLists();
+  }
+});
+
 const releaseEntry = (page = releaseUrl) => ({ scope: new FakeElement(), page });
 const titleEntry = () => ({ ...releaseEntry(), titles: new Map(), titleAttempts: new Set() });
 const titleRecord = (id = "701", title = "", org = "example") => {

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Release approval scheduling — synthetic fixture</title>
+<style>
+  body { font: 14px "Segoe UI", system-ui, sans-serif; padding: 16px; }
+  .bolt-panel { position: fixed; inset: 0 0 0 auto; width: min(360px, 100%); background: white; }
+  #calendar { position: fixed; bottom: 16px; left: 16px; background: white; border: 1px solid #808080; }
+  #calendar button { min-width: 32px; min-height: 32px; }
+  [hidden] { display: none !important; }
+</style>
+<main>
+  <h1>Release approvals</h1>
+  <section role="dialog" aria-label="Approve deployment" class="bolt-panel">
+    <button type="button" aria-expanded="false" onclick="this.nextElementSibling.hidden = false; this.setAttribute('aria-expanded', 'true')">Schedule deployment</button>
+    <table id="calendar" aria-label="Deployment calendar" hidden>
+      <thead><tr><th>Monday</th><th>Tuesday</th></tr></thead>
+      <tbody><tr>
+        <td><button type="button" aria-label="November 23" aria-pressed="false" onclick="this.setAttribute('aria-pressed', 'true')">23</button></td>
+        <td><button type="button" aria-label="November 24">24</button></td>
+      </tr></tbody>
+    </table>
+  </section>
+</main>
+</html>

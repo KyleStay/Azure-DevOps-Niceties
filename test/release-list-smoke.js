@@ -9,6 +9,10 @@ async function runReleaseListSmoke(browser, extensionId) {
   const route = (request) => request.fulfill({ status: 200, contentType: "text/html",
     body: fs.readFileSync(path.join(__dirname, "release-list-fixture.html"), "utf8") });
   await context.route(url, route);
+  const approvalsUrl = "https://dev.azure.com/example/project/_releaseProgress?releaseId=50&_a=release-pipeline-progress";
+  const approvalsRoute = request => request.fulfill({ status: 200, contentType: "text/html",
+    body: fs.readFileSync(path.join(__dirname, "release-approvals-fixture.html"), "utf8") });
+  await context.route(approvalsUrl, approvalsRoute);
   const categoriesUrl = "https://dev.azure.com/example/project/_apis/wit/workitemtypecategories?api-version=7.1";
   const categoriesRoute = request => request.fulfill({ json: { value: [
     { referenceName: "Microsoft.RequirementCategory", workItemTypes: [{ name: "Product Backlog Item" }, { name: "User Story" }] },
@@ -18,6 +22,17 @@ async function runReleaseListSmoke(browser, extensionId) {
   const page = await context.newPage();
   const options = await context.newPage();
   const selector = "[data-azure-niceties-copy-list]";
+  const prompt = page.locator("[data-azure-niceties-release-prompt]");
+  async function verifyApprovalCalendar() {
+    await page.goto(approvalsUrl);
+    await page.getByRole("button", { name: "Schedule deployment" }).click();
+    const day = page.getByRole("button", { name: "November 23" });
+    // The release observer debounces page changes by 100ms.
+    await page.waitForTimeout(200);
+    await day.click();
+    assert.equal(await day.getAttribute("aria-pressed"), "true");
+    assert.equal(await prompt.count(), 0, "release guidance stays out of the approval dialog");
+  }
   async function typeChoice(type) {
     const menu = page.locator("[data-azure-niceties-release-menu='types']");
     if (!await menu.evaluate(element => element.open)) await menu.locator("summary").click();
@@ -30,6 +45,7 @@ async function runReleaseListSmoke(browser, extensionId) {
     await options.reload();
     await options.waitForFunction(() => !document.querySelector("#data-consent").disabled);
     assert.equal(await options.locator("#data-consent").isChecked(), true, "copying starts enabled with no saved preference");
+    await verifyApprovalCalendar();
     await page.goto(url);
     await page.getByRole("button", { name: "Copy all loaded (4)", exact: true }).waitFor();
     const originalViewport = page.viewportSize();
@@ -55,19 +71,18 @@ async function runReleaseListSmoke(browser, extensionId) {
     await page.locator(selector).waitFor({ state: "detached" });
     assert.equal(await page.locator("[data-azure-niceties-release-list],[data-azure-niceties-release-field]").count(), 0, "opting out restores native fields and table layout");
     assert.equal(await page.locator("#items").evaluate(table => table.getBoundingClientRect().width), 480, "native table width is restored on opt-out");
+    await verifyApprovalCalendar();
     await page.goto(url);
     await page.waitForTimeout(200);
     assert.equal(await page.locator(selector).count(), 0, "saved copying opt-out survives reload");
     assert.equal(await page.locator("[data-azure-niceties-release-column]").count(), 0, "opting out removes the selection column");
     assert.equal(await page.locator("#items colgroup > col").count(), 3, "opting out restores native table columns");
-    await page.getByRole("button", { name: "Enable copying", exact: true }).evaluate(button => button.click());
-    assert.equal(await options.evaluate(async () => (await chrome.storage.local.get({ dataConsent: false })).dataConsent), false, "synthetic clicks cannot approve copying");
-    await page.getByRole("button", { name: "Enable copying", exact: true }).click();
+    assert.equal(await prompt.count(), 0, "the work-item view has no opt-in instructions");
+    await options.locator("#data-consent").check();
     await options.waitForFunction(async () => (await chrome.storage.local.get("dataConsent")).dataConsent === true);
-    await options.reload();
-    await options.waitForFunction(() => !document.querySelector("#data-consent").disabled);
     await options.locator("#include-parent").uncheck();
     await page.getByRole("button", { name: "Copy all loaded (4)", exact: true }).waitFor();
+    assert.equal(await prompt.count(), 0, "the work-item view has no instructions when copying is on");
     await page.screenshot({ path: path.join(os.tmpdir(), "azure-release-list.png") });
     await page.bringToFront();
     const quickCopies = [
@@ -446,6 +461,7 @@ async function runReleaseListSmoke(browser, extensionId) {
     await page.close();
     await options.close();
     await context.unroute(url, route);
+    await context.unroute(approvalsUrl, approvalsRoute);
     await context.unroute(categoriesUrl, categoriesRoute);
   }
 }
