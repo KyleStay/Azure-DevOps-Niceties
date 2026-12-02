@@ -40,7 +40,7 @@ Shortcuts leave editable text fields alone.
 CLEAN COPIES AND RELEASE-STAGE LISTS
 Individual references are trimmed to one line. Rich copies use clickable links without font styling or paragraph wrappers. Product Backlog Item, User Story, Test Case, Test Plan, and Test Suite shorten to PBI, US, TC, TP, and TS; Bug, Task, Feature, and Epic keep their names.
 
-In a release’s stage Work items view, compact copy icons in the first column and checkboxes in the second, with State before Title and the Type column hidden, let you choose and copy references. Use the select-all checkbox in the selection header to select loaded items, then Copy selected (N), Copy all loaded (N), or Clear selection above the list. Linkless rows gain Open links. If copying is disabled, the release-page Enable copying card explains the data use and enables these controls.
+In a release’s stage Work items view, compact copy icons in the first column and checkboxes in the second, with State before Title and the Type column hidden, let you choose and copy references. Use the select-all checkbox in the selection header to select loaded items, then Copy selected (N), Copy all loaded (N), or Clear selection above the list. Linkless rows gain Open links. To turn copying back on, use Enable enhanced copying in the extension menu.
 
 Copy all bugs + PBIs and Copy all PBIs offer direct copying without changing selection. The project’s categories adapt these shortcuts to Agile stories, Basic issues, CMMI requirements, and custom backlog types.
 

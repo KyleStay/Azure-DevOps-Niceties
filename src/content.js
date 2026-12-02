@@ -19,7 +19,6 @@
   const releaseLists = new Map();
   let releaseObserver;
   let releaseTimer;
-  let releasePrompt;
   let releaseTableSequence = 0;
   const RELEASE_ROW = "[role='row'],tr,.grid-row,.bolt-table-row,[role='listitem'],li,.work-item-row,.workitem-row";
   const RELEASE_SCOPE = "[role='grid'],[role='treegrid'],[role='table'],table,.grid,.bolt-table,.work-item-grid,.work-items-grid,.workitem-grid,.workitems-grid,.work-item-list,.workitems-list,.work-items-list,.release-work-items";
@@ -537,37 +536,6 @@
     releaseTimer = null;
     for (const entry of releaseLists.values()) removeReleaseEntry(entry);
     releaseLists.clear();
-    releasePrompt?.element.remove();
-    releasePrompt = null;
-  }
-
-  function showReleasePrompt() {
-    if (!document.body) return;
-    if (Array.from(document.querySelectorAll(FORM_SELECTOR)).some(isVisibleShortcutCandidate)) {
-      releasePrompt?.element.remove(); releasePrompt = null;
-      return;
-    }
-    const host = Array.from(document.querySelectorAll("[role='dialog'],.bolt-panel,.ms-Panel")).find(isVisibleShortcutCandidate) || document.body;
-    if (!releasePrompt) {
-      const element = document.createElement("aside");
-      element.dataset.azureNicetiesReleasePrompt = "true";
-      const heading = document.createElement("strong");
-      heading.textContent = "Release work-item copying";
-      const message = document.createElement("p");
-      const enable = document.createElement("button");
-      enable.type = "button";
-      enable.dataset.azureNicetiesEnableCopying = "true";
-      enable.textContent = "Enable copying";
-      element.append(heading, message, enable);
-      host.append(element);
-      releasePrompt = { element, message, enable };
-    }
-    if (releasePrompt.element.parentElement !== host) host.append(releasePrompt.element);
-    const message = enabled
-      ? "Open a release stage’s Work items list to select items, copy individual references, or copy the loaded list."
-      : "Enable copying to read work-item IDs, titles, types and links locally and copy references when requested. Optional parent context uses your signed-in Azure DevOps session. No work-item data is sent to the developer.";
-    if (releasePrompt.message.textContent !== message) releasePrompt.message.textContent = message;
-    releasePrompt.enable.hidden = enabled;
   }
 
   function releaseCopyIcon() {
@@ -1100,14 +1068,12 @@
 
   function updateReleaseLists() {
     releaseTimer = null;
+    if (!enabled) return;
     if (!isReleasePage()) {
       for (const entry of releaseLists.values()) removeReleaseEntry(entry);
       releaseLists.clear();
-      releasePrompt?.element.remove();
-      releasePrompt = null;
       return;
     }
-    if (!enabled) { showReleasePrompt(); return; }
     const scopes = new Set(document.querySelectorAll(RELEASE_SCOPE));
     const ungrouped = Array.from(document.querySelectorAll("a[href*='/_workitems/edit/']"))
       .filter((link) => !link.closest(`${RELEASE_SCOPE},${FORM_SELECTOR},${RELEASE_ACTIONS}`) && !isEditableTarget(link) && isVisibleShortcutCandidate(link));
@@ -1162,19 +1128,17 @@
       }
       updateReleaseEntry(entry, records);
     }
-    if (releaseLists.size) { releasePrompt?.element.remove(); releasePrompt = null; }
-    else showReleasePrompt();
   }
 
   function scheduleReleaseLists() {
-    if (releaseTimer == null && (isReleasePage() || releaseLists.size || releasePrompt)) releaseTimer = window.setTimeout(updateReleaseLists, 100);
+    if (enabled && releaseTimer == null && (isReleasePage() || releaseLists.size)) releaseTimer = window.setTimeout(updateReleaseLists, 100);
   }
 
   function observeReleaseLists() {
-    if (!document.documentElement || typeof MutationObserver !== "function") return;
+    if (!enabled || !document.documentElement || typeof MutationObserver !== "function") return;
     releaseObserver ||= new MutationObserver((changes) => {
       if (changes.some((change) => !(change.target instanceof Element ? change.target : change.target.parentElement)
-        ?.closest("[data-azure-niceties-release-toolbar],[data-azure-niceties-release-prompt],[data-azure-niceties-summary],[data-azure-niceties-release-actions],[data-azure-niceties-release-column]"))) scheduleReleaseLists();
+        ?.closest("[data-azure-niceties-release-toolbar],[data-azure-niceties-summary],[data-azure-niceties-release-actions],[data-azure-niceties-release-column]"))) scheduleReleaseLists();
     });
     releaseObserver.observe(document.documentElement, { childList: true, subtree: true, characterData: true,
       attributes: true, attributeFilter: ["class", "style", "hidden", "aria-hidden", "href", "data-item-id", "data-work-item-id", "data-value"] });
@@ -1255,7 +1219,6 @@
     for (const controller of activeParentLookups) controller.abort();
     parentCache.clear();
     clearReleaseLists();
-    observeReleaseLists();
     if (globalThis.azureNicetiesTestSettings) {
       enabled = globalThis.azureNicetiesTestSettings.dataConsent !== false;
       observeReleaseLists();
@@ -1587,20 +1550,6 @@
   }, true);
 
   document.addEventListener("click", function (event) {
-    if (event.isTrusted && releasePrompt && event.target instanceof Element
-      && event.target.closest("[data-azure-niceties-enable-copying]") === releasePrompt.enable) {
-      event.preventDefault(); event.stopImmediatePropagation();
-      const prompt = releasePrompt;
-      prompt.enable.disabled = true;
-      chrome.storage.local.set({ dataConsent: true }).then(reloadConsent).catch(() => {
-        if (releasePrompt === prompt) {
-          prompt.enable.disabled = false;
-          prompt.message.textContent = "Could not enable copying. Open the extension menu and try again.";
-        }
-      });
-      return;
-    }
-
     if (!enabled || !event.isTrusted) {
       // Native fallback clicks must still reach Azure DevOps after a failed copy.
       if (event.target instanceof Element) {

@@ -55,6 +55,7 @@ async function main() {
     await popup.waitForFunction(() => !document.querySelector("#data-consent").disabled);
     assert.equal(await popup.getByRole("link", { name: "Privacy policy" }).getAttribute("href"),
       "https://kylestay.github.io/Azure-DevOps-Niceties/privacy.html");
+    assert.equal(await popup.getByText("Copy release work items", { exact: true }).count(), 0);
     const assets = path.join(root, "store/assets");
     await fs.mkdir(assets, { recursive: true });
     await popup.emulateMedia({ colorScheme: "light" });

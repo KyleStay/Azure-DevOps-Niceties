@@ -16,6 +16,20 @@
   border: 0 !important;
 }
 
+:is([data-azure-niceties-summary], [data-azure-niceties-state-menu],
+    [data-azure-niceties-release-toolbar]) {
+  font: 14px/1.4 "Segoe UI VSS (Regular)", "Segoe UI", system-ui, sans-serif;
+  color: var(--text-primary-color, CanvasText);
+}
+
+:is([data-azure-niceties-summary], [data-azure-niceties-state-menu],
+    [data-azure-niceties-release-menu-panel]) {
+  border: 1px solid rgb(var(--palette-neutral-20, 128, 128, 128));
+  border-radius: 4px;
+  background: var(--callout-background-color, var(--background-color, Canvas));
+  box-shadow: 0 2px 8px var(--callout-shadow-color, #0003);
+}
+
 [data-azure-niceties-summary] {
   color-scheme: light dark;
   position: fixed;
@@ -25,12 +39,6 @@
   width: min(360px, calc(100vw - 32px));
   max-height: 50vh;
   overflow: auto;
-  border: 1px solid var(--palette-neutral-20, GrayText);
-  border-radius: 8px;
-  background: var(--background-color, Canvas);
-  color: var(--text-primary-color, CanvasText);
-  box-shadow: 0 4px 20px #0003;
-  font: 13px/1.5 system-ui, sans-serif;
   text-align: left;
 }
 
@@ -70,26 +78,34 @@ table[data-azure-niceties-release-width],
 table[data-azure-niceties-release-width] > :is(thead, tbody, tfoot) { display: block; }
 table[data-azure-niceties-release-list] > :is(thead, tbody, tfoot)[hidden] { display: none !important; }
 table[data-azure-niceties-release-list] > colgroup { display: none; }
-[data-azure-niceties-release-toolbar] { display: block; padding: 8px 0; box-sizing: border-box; width: 100%; min-width: 0; max-width: 100%; font: 12px/1.4 system-ui, sans-serif; }
+[data-azure-niceties-release-toolbar] { display: block; padding: 8px 0; box-sizing: border-box; width: 100%; min-width: 0; max-width: 100%; }
 [data-azure-niceties-release-toolbar][hidden] { display: none !important; }
 [data-azure-niceties-release-commands] { position: relative; display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; }
 [data-azure-niceties-release-clear] { margin-inline-start: auto; }
 [data-azure-niceties-release-clear]:disabled { display: none; }
 [data-azure-niceties-release-menu] { min-width: 0; }
-[data-azure-niceties-release-menu] > summary { padding: 5px 2px; cursor: pointer; white-space: nowrap; }
-[data-azure-niceties-release-menu] > summary:focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }
-[data-azure-niceties-release-menu-panel] { position: absolute; inset: 100% auto auto 0; z-index: 1001; box-sizing: border-box; width: max-content; max-width: min(320px, 100%); padding: 8px; border: 1px solid GrayText; border-radius: 4px; color: var(--text-primary-color, CanvasText); background: var(--background-color, Canvas); box-shadow: 0 2px 8px #0002; }
+[data-azure-niceties-release-menu] > summary {
+  display: flex; align-items: center; gap: 8px; min-height: 32px; padding: 4px 8px;
+  border-radius: 4px; box-sizing: border-box; cursor: pointer; list-style: none;
+}
+[data-azure-niceties-release-menu] > summary::-webkit-details-marker { display: none; }
+[data-azure-niceties-release-menu] > summary::after {
+  content: ""; width: 6px; height: 6px; margin-block-start: -3px;
+  border: solid currentColor; border-width: 0 1px 1px 0; transform: rotate(45deg);
+}
+[data-azure-niceties-release-menu][open] > summary::after { transform: rotate(225deg); margin-block-start: 3px; }
+[data-azure-niceties-release-menu-panel] { position: absolute; inset: 100% auto auto 0; z-index: 1001; box-sizing: border-box; width: max-content; max-width: min(320px, 100%); padding: 8px; }
 [data-azure-niceties-release-menu-panel] > button { display: block; width: 100%; text-align: left; }
 [data-azure-niceties-release-table] { display: flex; flex-direction: column; gap: 8px; width: 280px; max-width: 100%; margin: 0; }
 [data-azure-niceties-release-toolbar] [data-azure-niceties-release-table] label { display: flex; flex-direction: column; align-items: stretch; gap: 4px; }
-[data-azure-niceties-release-table] :is(input,select) { box-sizing: border-box; width: 100%; min-width: 0; padding: 5px; font: inherit; color: inherit; background: var(--background-color, Canvas); border: 1px solid GrayText; border-radius: 3px; }
+[data-azure-niceties-release-table] :is(input,select) { box-sizing: border-box; width: 100%; min-width: 0; padding: 5px; font: inherit; color: inherit; background: var(--background-color, Canvas); border: 1px solid rgb(var(--palette-neutral-20, 128, 128, 128)); border-radius: 4px; }
 [data-azure-niceties-release-table-status] { overflow-wrap: anywhere; }
 [data-azure-niceties-release-table-fields] { display: flex; flex-direction: column; gap: 8px; max-height: 40vh; overflow-y: auto; }
 [data-azure-niceties-release-table-field-row] { display: flex; align-items: flex-end; gap: 6px; min-width: 0; }
 [data-azure-niceties-release-table-field-row] > label { flex: 1; min-width: 0; }
 [data-azure-niceties-release-table-field-row] > button { flex: 0 0 auto; }
 [data-azure-niceties-release-table-preferences-status] { overflow-wrap: anywhere; }
-[data-azure-niceties-release-menu='table'] > [data-azure-niceties-release-menu-panel] { position: static; width: auto; max-width: 100%; padding: 8px 0 0; border: 0; box-shadow: none; }
+[data-azure-niceties-release-menu='table'] > [data-azure-niceties-release-menu-panel] { position: static; width: auto; max-width: 100%; padding: 8px 0 0; border: 0; background: transparent; box-shadow: none; }
 [data-azure-niceties-release-toolbar] label { display: inline-flex; align-items: center; gap: 6px; }
 [data-azure-niceties-release-toolbar] small { font-size: 11px; opacity: 0.7; }
 [data-azure-niceties-release-types] { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
@@ -98,7 +114,7 @@ table[data-azure-niceties-release-list] > colgroup { display: none; }
 [data-azure-niceties-release-types] label, [data-azure-niceties-release-types] input { cursor: pointer; }
 [data-azure-niceties-release-types] label { min-width: 0; max-width: 100%; }
 [data-azure-niceties-release-types] label span { overflow-wrap: anywhere; }
-[data-azure-niceties-release-types] input { margin: 0; accent-color: Highlight; }
+[data-azure-niceties-release-types] input { margin: 0; accent-color: var(--communication-background, Highlight); }
 [data-azure-niceties-release-types] label:has(input:disabled) { opacity: 0.5; cursor: default; }
 [data-azure-niceties-release-types] input:disabled { cursor: default; }
 [data-azure-niceties-release-actions] { display: inline-flex; vertical-align: middle; align-items: center; gap: 6px; margin-right: 12px; }
@@ -112,7 +128,7 @@ table[data-azure-niceties-release-list] > colgroup { display: none; }
   padding-inline: 0 !important;
   flex-direction: row !important;
   align-items: stretch;
-  border-bottom: 1px solid var(--palette-neutral-20, #e5e7eb);
+  border-bottom: 1px solid rgb(var(--palette-neutral-20, 229, 231, 235));
 }
 [data-azure-niceties-release-column-layout='compact'][hidden] { display: none !important; }
 [data-azure-niceties-release-column-layout='compact'] > :is([role='presentation'],[role='none'],[aria-hidden='true'],.bolt-table-spacer-cell) { display: none !important; }
@@ -159,8 +175,8 @@ table[data-azure-niceties-release-list] > colgroup { display: none; }
 [data-azure-niceties-release-column-layout] a { font: inherit !important; }
 [data-azure-niceties-release-list] :is(th,[role='columnheader'],.grid-header-column) { font-weight: 600; color: var(--text-secondary-color, #5c6570); }
 [data-azure-niceties-release-column-layout] > :is(th,[role='columnheader'],.grid-header-column,.bolt-table-header-cell)[data-azure-niceties-release-field] { text-align: left !important; justify-content: flex-start !important; }
-[data-azure-niceties-release-row]:hover { background: color-mix(in srgb, Highlight 5%, transparent); }
-[data-azure-niceties-release-row][data-azure-niceties-release-selected='true'] { background: color-mix(in srgb, Highlight 9%, transparent); }
+[data-azure-niceties-release-row]:hover { background: color-mix(in srgb, currentColor 4%, transparent); }
+[data-azure-niceties-release-row][data-azure-niceties-release-selected='true'] { background: color-mix(in srgb, var(--communication-background, Highlight) 10%, transparent); }
 [data-azure-niceties-release-column] {
   box-sizing: border-box;
   display: flex;
@@ -174,37 +190,31 @@ table[data-azure-niceties-release-list] > colgroup { display: none; }
 }
 [data-azure-niceties-release-column='copy'] { order: -2; }
 [data-azure-niceties-release-column='select'] { order: -1; }
-[data-azure-niceties-release-column] input { margin: 0; accent-color: Highlight; cursor: pointer; }
+[data-azure-niceties-release-column] input { margin: 0; accent-color: var(--communication-background, Highlight); cursor: pointer; }
 [data-azure-niceties-release-column] input:focus-visible { outline: 2px solid Highlight; outline-offset: 3px; }
 [data-azure-niceties-release-header] { min-height: 36px; }
 [data-azure-niceties-release-header] > [role='row'] { min-height: 36px; }
 [data-azure-niceties-release-toolbar] button,
-[data-azure-niceties-release-column] button,
-[data-azure-niceties-release-prompt] button {
+[data-azure-niceties-release-column] button {
   font: inherit;
-  color: var(--text-primary-color, CanvasText);
-  background: var(--background-color, Canvas);
-  border: 1px solid var(--palette-neutral-20, GrayText);
+  color: inherit;
+  background: transparent;
+  border: 0;
   border-radius: 4px;
   padding: 6px 12px;
   cursor: pointer;
 }
-[data-azure-niceties-release-column] button { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 4px; border: 0; background: transparent; }
-[data-azure-niceties-release-column] button:hover { background: color-mix(in srgb, Highlight 12%, transparent); }
+[data-azure-niceties-release-column] button { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 4px; }
+[data-azure-niceties-release-toolbar] button { max-width: 100%; white-space: normal; padding: 4px 8px; min-height: 32px; }
+[data-azure-niceties-release-menu] > summary:hover,
+[data-azure-niceties-release-menu][open] > summary,
+[data-azure-niceties-release-toolbar] button:hover:not(:disabled),
+[data-azure-niceties-release-column] button:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
 [data-azure-niceties-release-toolbar] button:disabled { opacity: 0.5; cursor: default; }
-[data-azure-niceties-release-toolbar] button { max-width: 100%; white-space: normal; padding: 4px 6px; min-height: 28px; border: 0; background: transparent; }
-[data-azure-niceties-release-toolbar] button:hover:not(:disabled) { background: color-mix(in srgb, Highlight 8%, transparent); }
-[data-azure-niceties-release-selected='true'] { outline: 1px solid Highlight; outline-offset: -1px; }
+[data-azure-niceties-release-selected='true'] { outline: 1px solid var(--communication-background, Highlight); outline-offset: -1px; }
+[data-azure-niceties-release-menu] > summary:focus-visible,
 [data-azure-niceties-release-toolbar] button:focus-visible,
-[data-azure-niceties-release-column] button:focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }
-[data-azure-niceties-release-prompt] {
-  position: fixed; inset: auto auto 16px 16px; z-index: 1000;
-  width: min(340px, calc(100vw - 32px)); box-sizing: border-box;
-  padding: 12px; border: 1px solid var(--palette-neutral-20, GrayText); border-radius: 6px;
-  color: var(--text-primary-color, CanvasText); background: var(--background-color, Canvas);
-  font: 13px/1.5 system-ui, sans-serif; box-shadow: 0 4px 20px #0003;
-}
-[data-azure-niceties-release-prompt] p { margin: 8px 0; }
+[data-azure-niceties-release-column] button:focus-visible { outline: 2px solid Highlight; outline-offset: -2px; }
 
 button[data-azure-niceties-state-trigger] {
   display: inline-flex;
@@ -240,12 +250,6 @@ button[data-azure-niceties-state-trigger] {
   overflow: auto;
   margin: 0;
   padding: 12px;
-  border: 1px solid var(--palette-neutral-20, GrayText);
-  border-radius: 6px;
-  color: var(--text-primary-color, CanvasText);
-  background: var(--background-color, Canvas);
-  box-shadow: 0 4px 20px #0003;
-  font: 13px/1.5 system-ui, sans-serif;
   text-align: start;
 }
 [data-azure-niceties-state-menu] p { margin: 8px 0; overflow-wrap: anywhere; }

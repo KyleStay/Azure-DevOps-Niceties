@@ -1,15 +1,15 @@
 # Chrome Web Store submission kit
 
-Prepared October 23, 2026, for version 0.6.15. This candidate adds identity-checked local development preparation; runtime behavior and permissions are unchanged from 0.6.14. Production identity and installed-production replacement validation remain blocked as described in DEVELOPMENT.md. Hosted privacy-policy synchronization and authenticated Azure DevOps checks are still required before release.
+Prepared November 23, 2026, for version 0.6.16. This update refreshes the extension’s Azure DevOps styling and removes release copying instructions. Use the updated listing text and privacy page when publishing.
 
 ## Upload this file
 
-Upload **`azure-devops-niceties-0.6.15.zip`** to Chrome Web Store. For an existing listing, upload it to that same item; use Add new item only for a first submission. The larger submission-kit ZIP contains this guide and store materials; do not upload that outer ZIP as the extension.
+Upload **`azure-devops-niceties-0.6.16.zip`** to Chrome Web Store. For an existing listing, upload it to that same item; use Add new item only for a first submission. The larger submission-kit ZIP contains this guide and store materials; do not upload that outer ZIP as the extension.
 
 Runtime ZIP SHA-256 (integrity verified during packaging):
 
 ```text
-6638463e1e7f2f07020388eb34d2e5b43b208fd59ec7401b2a3bbe1aedc91018
+8fc0678026d3bd947c23794149bbe7d2c61518f59a615a995332c06a9aab2c6e
 ```
 
 ## Included in this release
@@ -29,10 +29,10 @@ Runtime ZIP SHA-256 (integrity verified during packaging):
 
 | Item | File / source |
 | --- | --- |
-| Extension package | `azure-devops-niceties-0.6.15.zip` — upload this ZIP |
-| Downloadable release guide | `azure-devops-niceties-0.6.15-submission-guide.md` |
+| Extension package | `azure-devops-niceties-0.6.16.zip` — upload this ZIP |
+| Downloadable release guide | `azure-devops-niceties-0.6.16-submission-guide.md` |
 | Copy-and-paste publishing helper | Open the included `publish.html` (offline; contains this exact ZIP) |
-| All submission materials | `azure-devops-niceties-0.6.15-submission-kit.zip` — unpack locally; upload the inner runtime ZIP |
+| All submission materials | `azure-devops-niceties-0.6.16-submission-kit.zip` — unpack locally; upload the inner runtime ZIP |
 | Listing and privacy-tab answers | `store/LISTING.md` |
 | Hosted privacy policy | https://kylestay.github.io/Azure-DevOps-Niceties/privacy.html (source: `docs/privacy.html`) |
 | Reviewer's test steps | `store/REVIEWER-TESTS.md` |
@@ -42,9 +42,9 @@ Runtime ZIP SHA-256 (integrity verified during packaging):
 | Verification evidence and limits | `store/QA.md` |
 | Package and asset checksums | `SHA256SUMS.txt` |
 
-These files are provided in `release/0.6.15/` in the project. Extract the submission kit to get the upload ZIP, guide, helper, `store/` materials, and checksums together.
+These files are provided in `release/0.6.16/` in the project. Extract the submission kit to get the upload ZIP, guide, helper, `store/` materials, and checksums together.
 
-The upload ZIP must have `manifest.json` at its root, with packaged `src/`, `options/`, and `icons/` files present. Do not include `node_modules`, tests, Git files, account credentials, or this submission documentation in the runtime package. The release target is version 0.6.15 with Chrome 111 or later; confirm the final manifest matches. The package version is the version in the final manifest; do not upload an earlier ZIP after code changes.
+The upload ZIP must have `manifest.json` at its root, with packaged `src/`, `options/`, and `icons/` files present. Do not include `node_modules`, tests, Git files, account credentials, or this submission documentation in the runtime package. The release target is version 0.6.16 with Chrome 111 or later; confirm the final manifest matches. The package version is the version in the final manifest; do not upload an earlier ZIP after code changes.
 
 The HTML helper has copy buttons for every text field, downloads for the exact ZIP, release guide and five images, a private reviewer-notes editor, and a submission checklist. It also works offline as one file. Reviewer notes remain only in the open tab and are not saved or uploaded. `npm run package` regenerates the helper from `LISTING.md`, `REVIEWER-TESTS.md`, and the current release files, and includes it at the root of the submission kit.
 

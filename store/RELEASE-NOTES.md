@@ -1,3 +1,3 @@
-# Azure DevOps Niceties 0.6.15
+# Azure DevOps Niceties 0.6.16
 
-Adds an identity-checked local development preparation command. Runtime behavior and permissions are unchanged from 0.6.14. See DEVELOPMENT.md for the existing production identity requirement, supported replacement workflow, and coexistence limitations.
+Updated the styling of work-item controls and extension settings to better match Azure DevOps. Removed release copying instructions so release views and the approvals calendar stay clear. Use **Enable enhanced copying** in the extension menu to turn copying back on.
